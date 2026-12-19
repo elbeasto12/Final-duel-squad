@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Duel Squad: Galaxy of Monsters v2.2</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #121b31;
+      --card-2: #18233f;
+      --border: #28385e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --purple: #7c3aed;
+      --purple-2: #a855f7;
+      --cyan: #38bdf8;
+      --gold: #f59e0b;
+      --gold-2: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #fb923c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 50% -10%, #1e1b4b 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    .shell { max-width: 540px; margin: 0 auto; padding: 12px 12px calc(92px + env(safe-area-inset-bottom)); }
+    .hidden { display: none !important; }
+
+    /* v2 Start Screen */
+    .top-badge {
+      display: flex; justify-content: center; gap: 6px;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--gold-2); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 999px; padding: 6px 12px; margin: 0 auto 10px; width: fit-content;
+    }
+    .hero-title { text-align: center; margin: 0; font-size: 1.95rem; font-weight: 900; letter-spacing: 0.06em; }
+    .hero-sub { text-align: center; margin: 6px 0 14px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; color: var(--cyan); text-transform: uppercase; }
+    .mode-dock { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
+    .mode-btn.active { background: linear-gradient(135deg, var(--purple), #4f46e5); border-color: var(--purple-2); color: #fff; }
+    .mode-btn.raid-btn { width: 100%; margin-top: 8px; background: linear-gradient(135deg, #3b1325, #7f1d1d); border-color: #f87171; color: #fecaca; }
+    .mode-btn.raid-btn.active { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
+
+    .legend-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+    .legend-toggle { width: 100%; background: transparent; border: 0; color: var(--text); padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+    .legend-body { padding: 0 14px 12px; font-size: 0.76rem; color: var(--muted); line-height: 1.45; border-top: 1px solid rgba(255,255,255,0.06); }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+    .picker-label { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+    .squad-select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; font-size: 0.85rem; font-weight: 700; }
+
+    .section-head { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin: 10px 2px 8px; }
+    .section-head span:last-child { color: var(--gold-2); }
+
+    .squad-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .squad-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
+    .squad-card.selected { border-color: var(--gold-2); box-shadow: 0 0 0 1px rgba(251,191,36,0.45); }
+    .squad-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .squad-name { font-size: 1.02rem; font-weight: 800; }
+    .arch-pill { font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: var(--cyan); }
+    .squad-passive { margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+    .tag-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag { font-size: 0.69rem; padding: 3px 7px; border-radius: 7px; background: var(--card-2); border: 1px solid var(--border); color: #cbd5e1; font-weight: 600; }
+    .squad-foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+    .squad-card.selected .squad-foot span:last-child { color: var(--gold-2); }
+
+    /* Sticky Enter 5v5 Dock */
+    .start-dock {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 0; width: min(540px, 100%);
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(7,11,20,0.98) 72%, rgba(7,11,20,0));
+      display: grid; grid-template-columns: 1.75fr 1fr; gap: 10px; z-index: 30;
+    }
+    .btn-enter { background: linear-gradient(135deg, #d97706, var(--gold-2)); color: #0b0f19; border: 0; border-radius: 14px; padding: 14px 12px; font-weight: 900; font-size: 0.92rem; cursor: pointer; box-shadow: 0 8px 24px rgba(245,158,11,0.32); }
+    .btn-reset { background: var(--card); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); border-radius: 14px; padding: 14px 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+
+    /* Custom 5 Builder */
+    .custom-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+    .custom-slot { background: var(--card-2); border: 1px dashed var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 0.66rem; min-height: 54px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .custom-slot.filled { border-style: solid; border-color: var(--gold-2); font-weight: 700; }
+    .picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 300px; overflow-y: auto; margin-top: 8px; }
+    .pick-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; font-size: 0.72rem; cursor: pointer; }
+    .pick-item.picked { border-color: var(--purple-2); background: rgba(124,58,237,0.24); }
+    .row-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .row-controls input { flex: 1; min-width: 150px; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; }
+    .small-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .small-btn.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: var(--cyan); color: #fff; }
+
+    /* 5v5 Battle Arena + Laser Overlay */
+    .hud-bar { display: flex; align-items: center; justify-content: space-between; gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 7px 8px; margin-bottom: 10px; font-size: 0.72rem; font-weight: 800; }
+    .hud-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 5px 7px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .hud-btn.on { border-color: var(--green); color: #86efac; }
+
+    .arena-stage { position: relative; }
+    .laser-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; overflow: visible; }
+    .laser-line { stroke: var(--cyan); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 8px var(--cyan)); opacity: 0; transition: opacity 0.14s ease; }
+    .laser-line.crit { stroke: var(--gold-2); filter: drop-shadow(0 0 10px var(--gold-2)); }
+    .laser-line.show { opacity: 1; }
+
+    .board-meta { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800; color: var(--muted); margin: 4px 2px 6px; text-transform: uppercase; }
+    .board-meta .target-hint { color: #fca5a5; }
+    .strip-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .m-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 4px; text-align: center; cursor: pointer; position: relative; min-width: 0; }
+    .m-card.dead { opacity: 0.3; filter: grayscale(1); }
+    .m-card.active { border-color: var(--gold-2); box-shadow: 0 0 0 2px rgba(251,191,36,0.35); }
+    .m-card.target { border-color: var(--red); box-shadow: 0 0 0 2px rgba(239,68,68,0.45); }
+    .m-card.target::after { content: "◎"; position: absolute; top: -7px; right: -4px; font-size: 0.72rem; background: var(--red); color: #fff; border-radius: 999px; width: 16px; height: 16px; line-height: 16px; }
+
+    .medallion { width: 42px; height: 42px; margin: 0 auto 3px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 30%, #334155, #0f172a); border: 2px solid var(--cyan); font-size: 1.2rem; }
+    .m-card.enemy .medallion { border-color: #f87171; }
+    .m-name { font-size: 0.63rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bars { margin-top: 3px; display: flex; flex-direction: column; gap: 2px; }
+    .b-track { height: 4px; background: #090d16; border-radius: 999px; overflow: hidden; }
+    .b-hp { background: var(--green); height: 100%; }
+    .b-sh { background: var(--cyan); height: 100%; }
+    .b-tm { background: var(--gold-2); height: 100%; }
+
+    .badge-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 14px; margin-top: 3px; }
+    .st-pill { font-size: 0.52rem; font-weight: 900; padding: 1px 4px; border-radius: 4px; letter-spacing: 0.02em; }
+    .st-taunt { background: rgba(56,189,248,0.25); color: #7dd3fc; }
+    .st-stun { background: rgba(250,204,21,0.25); color: #fde047; }
+    .st-burn { background: rgba(251,146,60,0.28); color: #fdba74; }
+    .st-atk { background: rgba(34,197,94,0.25); color: #86efac; }
+    .st-def { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .st-curse { background: rgba(168,85,247,0.3); color: #e9d5ff; }
+
+    .turn-banner { margin: 10px auto; width: fit-content; padding: 6px 14px; border-radius: 999px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.5); color: var(--gold-2); font-size: 0.74rem; font-weight: 900; text-transform: uppercase; }
+
+    /* Screen 1 Style 3-Move Dock */
+    .dock-card { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .dock-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dock-title { font-size: 0.95rem; font-weight: 900; }
+    .dock-sub { font-size: 0.74rem; color: var(--muted); }
+    .move-list { display: flex; flex-direction: column; gap: 7px; }
+    .move-btn { width: 100%; text-align: left; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 9px 12px; cursor: pointer; }
+    .move-btn.m2 { border-color: rgba(168,85,247,0.65); background: rgba(109,40,217,0.18); }
+    .move-btn.m3 { border-color: rgba(56,189,248,0.75); background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(14,165,233,0.16)); }
+    .move-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .move-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 800; }
+    .move-desc { margin-top: 2px; font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+
+    .mini-log { margin-top: 10px; background: #070b14; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; max-height: 120px; overflow-y: auto; font-size: 0.72rem; color: #cbd5e1; }
+    .mini-log div { margin-bottom: 3px; }
+
+    /* Victory / Defeat Modal */
+    .result-overlay {
+      position: fixed; inset: 0; background: rgba(5, 8, 17, 0.82);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .result-card {
+      width: min(400px, 100%); background: var(--card); border: 2px solid var(--gold-2);
+      border-radius: 20px; padding: 20px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .result-title { font-size: 1.7rem; font-weight: 900; margin: 0 0 6px; }
+    .result-title.win { color: #86efac; }
+    .result-title.loss { color: #fca5a5; }
+    .result-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="homeView">
+      <div class="top-badge">⚡ v2.2 • 10 Squads • 50 Monsters • 3 Moves • Boss Raids</div>
+      <h1 class="hero-title">DUEL SQUAD</h1>
+      <div class="hero-sub">Galaxy of Monsters</div>
+
+      <div class="mode-dock">
+        <div class="mode-row">
+          <button id="modeArenaBtn" class="mode-btn active" onclick="setMode('arena')">⚔ 5v5 Arena</button>
+          <button id="modeCustomBtn" class="mode-btn" onclick="openCustomView()">★ Custom 5 Builder</button>
+        </div>
+        <button id="modeRaidBtn" class="mode-btn raid-btn" onclick="setMode('raid')">👹 Boss Raid (Exodia / Obelisk)</button>
+      </div>
+
+      <div class="legend-box">
+        <button class="legend-toggle" onclick="toggleLegend()">
+          <span>📖 HUD Legend: HP • Shield • Turn Meter • Status</span>
+          <span id="legendArrow">▼ SHOW</span>
+        </button>
+        <div id="legendBody" class="legend-body hidden">
+          Green = HP • Blue = Shield • Gold = Turn Meter. Lord of D. boosts Blue-Eyes ATK & Shield.
+          Time Wizard trims enemy TM on every attack. Kuriboh intercepts 1st lethal hit (except Exodia Obliterate).
+        </div>
+      </div>
+
+      <div id="arenaOpponentBox" class="panel">
+        <label class="picker-label" for="opponentSelect">Opponent Squad (5v5 Arena)</label>
+        <select id="opponentSelect" class="squad-select" onchange="setOpponent(this.value)"></select>
+      </div>
+
+      <div id="raidBossPicker" class="panel hidden">
+        <div class="section-head" style="margin:0 0 6px;"><span>Select Raid Boss</span><span>Damage Chase</span></div>
+        <div class="mode-row">
+          <button id="bossExodiaBtn" class="mode-btn active" onclick="setBoss('exodia')">Exodia (40T)</button>
+          <button id="bossObeliskBtn" class="mode-btn" onclick="setBoss('obelisk')">Obelisk (Curse)</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span id="selectLabel">1. Select Your Squad</span>
+        <span id="recordSummary">Records Saved Locally</span>
+      </div>
+      <div id="squadCardList" class="squad-list"></div>
+
+      <div class="start-dock">
+        <button class="btn-enter" onclick="enterBattle()">ENTER 5v5 DUEL</button>
+        <button class="btn-reset" onclick="resetStats()">Reset Stats</button>
+      </div>
+    </div>
+
+    <div id="customView" class="hidden">
+      <div class="hud-bar">
+        <button class="hud-btn" onclick="closeCustomView()">← Back</button>
+        <span>Custom 5 Builder</span>
+        <span id="customCount">0/5</span>
+      </div>
+      <div class="panel">
+        <div class="row-controls" style="margin-top:0;">
+          <input id="customNameInput" placeholder="Custom Squad Name" />
+          <button class="small-btn primary" onclick="saveCustomSquad()">Save 5</button>
+        </div>
+        <div id="customSlots" class="custom-slots"></div>
+        <div class="row-controls">
+          <input id="codeInput" placeholder="Squad Code (export / import)" />
+          <button class="small-btn" onclick="exportCode()">Export</button>
+          <button class="small-btn" onclick="importCode()">Import</button>
+        </div>
+        <div id="customError" class="dock-sub" style="color:#fca5a5;margin-top:6px;"></div>
+        <div id="customPicker" class="picker-grid"></div>
+      </div>
+    </div>
+
+    <div id="battleView" class="hidden">
+      <div class="hud-bar">
+        <button class="hud-btn" onclick="exitBattle()">← Menu</button>
+        <span id="hudTurn">T1</span>
+        <span id="hudScore" class="hidden">DMG 0</span>
+        <button id="hudSpeed" class="hud-btn" onclick="toggleSpeed()">1x</button>
+        <button id="hudAuto" class="hud-btn" onclick="toggleAuto()">AUTO</button>
+        <button id="hudLog" class="hud-btn" onclick="toggleLog()">LOG</button>
+      </div>
+
+      <div class="arena-stage" id="arenaStage">
+        <svg class="laser-svg" id="laserSvg">
+          <line id="laserLine" class="laser-line" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+        <div class="board-meta">
+          <span id="enemyLabel">OPPONENT</span>
+          <span class="target-hint">TAP ENEMY TO TARGET ◎</span>
+        </div>
+        <div id="enemyStrip" class="strip-5"></div>
+
+        <div id="turnBanner" class="turn-banner">READY</div>
+
+        <div class="board-meta">
+          <span id="allyLabel">YOUR SQUAD</span>
+          <span>SHIELD • HP • TM</span>
+        </div>
+        <div id="allyStrip" class="strip-5"></div>
+      </div>
+
+      <div class="dock-card">
+        <div class="dock-head">
+          <div>
+            <div id="dockName" class="dock-title">Active Unit</div>
+            <div id="dockRole" class="dock-sub">Waiting...</div>
+          </div>
+          <div id="dockBadges" class="badge-row" style="justify-content:flex-end;"></div>
+        </div>
+        <div class="move-list">
+          <button id="move1Btn" class="move-btn" onclick="act(1)">
+            <div class="move-top"><span id="m1Name">Basic</span><span>CD 0</span></div>
+            <div id="m1Desc" class="move-desc">Single-target strike.</div>
+          </button>
+          <button id="move2Btn" class="move-btn m2" onclick="act(2)">
+            <div class="move-top"><span id="m2Name">Skill 1</span><span id="m2Cd">CD 2</span></div>
+            <div id="m2Desc" class="move-desc">Tactical squad action.</div>
+          </button>
+          <button id="move3Btn" class="move-btn m3" onclick="act(3)">
+            <div class="move-top"><span id="m3Name">Skill 2</span><span id="m3Cd">CD 3</span></div>
+            <div id="m3Desc" class="move-desc">Signature finisher.</div>
+          </button>
+        </div>
+        <div id="battleLog" class="mini-log hidden"></div>
+      </div>
+    </div>
+
+    <div id="resultModal" class="result-overlay hidden">
+      <div class="result-card">
+        <h2 id="resultTitle" class="result-title win">VICTORY</h2>
+        <div id="resultSub" class="result-sub">Match complete.</div>
+        <div class="result-actions">
+          <button class="btn-enter" onclick="rematch()">Rematch</button>
+          <button class="small-btn" style="padding:14px 10px;font-size:0.88rem;" onclick="exitBattle()">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ds_gom_v22_arcade_state";
+
+    const DEFAULT_MOVES = {
+      chaos: [
+        { name: "Sword Slash", cd: 0, desc: "Blade hit & builds Chaos on hits taken." },
+        { name: "Vanguard Taunt", cd: 2, desc: "Taunt foes + gain Shield for 2 turns." },
+        { name: "Chaos Blade", cd: 3, desc: "Discharge Chaos stacks for heavy crit & reset." }
+      ],
+      def_down: [
+        { name: "Arcane Bolt", cd: 0, desc: "Single-target hit with steady tempo." },
+        { name: "Armor Break", cd: 2, desc: "Inflict DEF Down (-35%) for 2 turns." },
+        { name: "Ruin Surge", cd: 3, desc: "High-damage strike scaling off debuffs." }
+      ],
+      atk_up: [
+        { name: "Quick Strike", cd: 0, desc: "Fast single-target hit." },
+        { name: "Rally Chant", cd: 2, desc: "Grant ATK Up (+28%) for 2 turns." },
+        { name: "Overdrive", cd: 3, desc: "Empowered burst on selected target." }
+      ],
+      shield: [
+        { name: "Guard Tap", cd: 0, desc: "Light hit that builds turn meter." },
+        { name: "Aegis Veil", cd: 2, desc: "Grant Shield to all non-cursed allies." },
+        { name: "Bastion Pulse", cd: 3, desc: "Heavy shield + slight TM boost." }
+      ],
+      burst: [
+        { name: "Snap Hit", cd: 0, desc: "Direct strike on target." },
+        { name: "Flank Cut", cd: 2, desc: "Crit-leaning hit with DEF shred." },
+        { name: "Finisher", cd: 3, desc: "Heavy single-target nuke." }
+      ],
+      aoe: [
+        { name: "Sweep", cd: 0, desc: "Single-target strike." },
+        { name: "Shockwave", cd: 2, desc: "Damage all enemies & trim TM." },
+        { name: "Cataclysm", cd: 3, desc: "Full-squad AoE burst + Burn chance." }
+      ],
+      lord_d: [
+        { name: "Dragon Call", cd: 0, desc: "Strike + boost Blue-Eyes ATK & Shield." },
+        { name: "Flute Aegis", cd: 2, desc: "Grant ATK Up & Shield to Blue-Eyes (or top ATK)." },
+        { name: "Lord's Surge", cd: 3, desc: "Full dragon TM boost + Blue-Eyes Shield." }
+      ],
+      time_wiz: [
+        { name: "Time Roulette", cd: 0, desc: "Hit target & trim 18% Turn Meter." },
+        { name: "Chrono Drag", cd: 2, desc: "Trim 25% TM on all enemies." },
+        { name: "Time Wipe", cd: 3, desc: "AoE hit + Burn & heavy TM pushback." }
+      ],
+      taunt: [
+        { name: "Brace", cd: 0, desc: "Single-target strike." },
+        { name: "Iron Taunt", cd: 2, desc: "Taunt enemies + gain Shield." },
+        { name: "Citadel Slam", cd: 3, desc: "Taunt + heavy DEF-scaled hit." }
+      ],
+      heal: [
+        { name: "Mend Hit", cd: 0, desc: "Single-target strike." },
+        { name: "Cleanse Wave", cd: 2, desc: "Cleanse debuffs & heal lowest ally." },
+        { name: "Sacred Renewal", cd: 3, desc: "Heal & cleanse entire squad." }
+      ],
+      strip: [
+        { name: "Pulse Hit", cd: 0, desc: "Single-target strike." },
+        { name: "Nullify", cd: 2, desc: "Strip ATK Up & damage target." },
+        { name: "Breaker Lock", cd: 3, desc: "Strip buffs + heavy punish." }
+      ],
+      electro: [
+        { name: "Gale Snipe", cd: 0, desc: "Fast single-target hit." },
+        { name: "Static Dive", cd: 2, desc: "Strike target + Burn chance." },
+        { name: "Electro Wipe", cd: 3, desc: "AoE lightning + Stun chance." }
+      ],
+      flip: [
+        { name: "Hex Hit", cd: 0, desc: "Single-target strike." },
+        { name: "Curse Pivot", cd: 2, desc: "Flip debuff into ATK Up if active." },
+        { name: "Abyssal Flip", cd: 3, desc: "Heavy dark strike + DEF break." }
+      ],
+      orgoth: [
+        { name: "Dice Jab", cd: 0, desc: "Single-target strike." },
+        { name: "Loaded Roll", cd: 2, desc: "Buff ATK & Burn target." },
+        { name: "Relentless 6", cd: 3, desc: "Roll 1–6 for bonus burst scaling." }
+      ],
+      paradox_anchor: [
+        { name: "Labyrinth Slam", cd: 0, desc: "Heavy anchor strike + slight shield." },
+        { name: "Maze Taunt", cd: 2, desc: "Taunt foes & reinforce shields." },
+        { name: "Triple Wall", cd: 3, desc: "AoE crush + DEF Down combo." }
+      ]
+    };
+
+    const SQUADS = {
+      yugi: {
+        name: "Team Yugi", arch: "SPELLCASTERS",
+        passive: "Opening shields; Kuriboh intercepts 1st lethal; BLS stacks Chaos.",
+        units: [
+          { id: "bls", icon: "⚔️", name: "B.L. Soldier", role: "Taunt Bruiser", hp: 1480, atk: 195, def: 132, spd: 112, baseShield: 160, type: "chaos" },
+          { id: "dm", icon: "🧙", name: "Dark Mag.", role: "Mage", hp: 1100, atk: 215, def: 95, spd: 120, baseShield: 90, type: "def_down" },
+          { id: "dmg", icon: "✨", name: "DM Girl", role: "Support", hp: 1050, atk: 170, def: 95, spd: 126, baseShield: 110, type: "atk_up" },
+          { id: "kuriboh", icon: "🌰", name: "Kuriboh", role: "Bodyguard", hp: 860, atk: 110, def: 115, spd: 134, baseShield: 140, type: "shield" },
+          { id: "skull", icon: "💀", name: "S. Skull", role: "Striker", hp: 1180, atk: 225, def: 90, spd: 115, baseShield: 80, type: "burst" }
+        ]
+      },
+      kaiba: {
+        name: "Team Kaiba", arch: "DRAGONS",
+        passive: "Lord of D. empowers Blue-Eyes ATK & Shield.",
+        units: [
+          { id: "bewd", icon: "🐉", name: "Blue-Eyes", role: "Striker", hp: 1400, atk: 250, def: 120, spd: 118, baseShield: 140, type: "aoe" },
+          { id: "lord_d", icon: "🎼", name: "Lord of D.", role: "Enabler", hp: 990, atk: 145, def: 105, spd: 128, baseShield: 120, type: "lord_d" },
+          { id: "xyz", icon: "🤖", name: "XYZ Cannon", role: "Breaker", hp: 1250, atk: 205, def: 115, spd: 110, baseShield: 110, type: "def_down" },
+          { id: "vorse", icon: "🪓", name: "V. Raider", role: "Bruiser", hp: 1150, atk: 195, def: 105, spd: 122, baseShield: 90, type: "burst" },
+          { id: "battle_ox", icon: "🐂", name: "Battle Ox", role: "Disruptor", hp: 1140, atk: 180, def: 112, spd: 120, baseShield: 110, type: "def_down" }
+        ]
+      },
+      joey: {
+        name: "Team Joey", arch: "RED-EYES",
+        passive: "Time Wizard trims TM every hit; Jinzo strips buffs.",
+        units: [
+          { id: "redeyes", icon: "🔥", name: "Red-Eyes", role: "Striker", hp: 1280, atk: 215, def: 105, spd: 120, baseShield: 90, type: "burst" },
+          { id: "jinzo", icon: "📡", name: "Jinzo", role: "Anti-Buff", hp: 1180, atk: 190, def: 115, spd: 125, baseShield: 90, type: "strip" },
+          { id: "gearfried", icon: "🗡️", name: "Gearfried", role: "Bruiser", hp: 1250, atk: 185, def: 125, spd: 114, baseShield: 130, type: "atk_up" },
+          { id: "timewiz", icon: "⏳", name: "Time Wiz.", role: "TM Control", hp: 960, atk: 155, def: 85, spd: 129, baseShield: 80, type: "time_wiz" },
+          { id: "flame_swd", icon: "🔥", name: "Flame Swordsman", role: "Finisher", hp: 1240, atk: 210, def: 112, spd: 118, baseShield: 100, type: "burst" }
+        ]
+      },
+      mai: {
+        name: "Team Mai", arch: "HARPIES",
+        passive: "Fast snipers + Electro Wipe stun & Burn.",
+        units: [
+          { id: "airo", icon: "🦅", name: "HL Airo", role: "Sniper", hp: 990, atk: 205, def: 85, spd: 138, baseShield: 70, type: "electro" },
+          { id: "ocupete", icon: "🪶", name: "HL Ocupete", role: "Sniper", hp: 990, atk: 205, def: 85, spd: 136, baseShield: 70, type: "electro" },
+          { id: "keraino", icon: "⚡", name: "HL Keraino", role: "Sniper", hp: 990, atk: 205, def: 85, spd: 135, baseShield: 70, type: "electro" },
+          { id: "petdrag", icon: "🐲", name: "Pet Dragon", role: "Taunt Tank", hp: 1580, atk: 165, def: 150, spd: 104, baseShield: 180, type: "taunt" },
+          { id: "sage", icon: "🌿", name: "Amz. Sage", role: "Cleanse/Heal", hp: 1130, atk: 145, def: 105, spd: 124, baseShield: 110, type: "heal" }
+        ]
+      },
+      jaden: {
+        name: "Team Jaden", arch: "HEROS",
+        passive: "Balanced combo tempo, shields, and frontline taunt.",
+        units: [
+          { id: "neos", icon: "🦸", name: "E-HERO Neos", role: "Flagship", hp: 1340, atk: 220, def: 115, spd: 124, baseShield: 120, type: "burst" },
+          { id: "burst", icon: "🌋", name: "Burstinatrix", role: "Striker", hp: 1050, atk: 210, def: 90, spd: 128, baseShield: 80, type: "aoe" },
+          { id: "avian", icon: "🕊️", name: "Avian", role: "Sniper", hp: 1040, atk: 195, def: 95, spd: 134, baseShield: 80, type: "electro" },
+          { id: "clayman", icon: "🧱", name: "Clayman", role: "Taunt Tank", hp: 1520, atk: 150, def: 150, spd: 104, baseShield: 190, type: "taunt" },
+          { id: "bubble", icon: "🫧", name: "Bubbleman", role: "Support", hp: 1060, atk: 145, def: 100, spd: 126, baseShield: 120, type: "heal" }
+        ]
+      },
+      bakura: {
+        name: "Yami Bakura", arch: "OCCULT",
+        passive: "1st KO'd ally revives at 50% HP; Zorc flips debuffs.",
+        units: [
+          { id: "necrofear", icon: "👻", name: "Necrofear", role: "Snowball", hp: 1260, atk: 220, def: 110, spd: 120, baseShield: 90, type: "burst" },
+          { id: "earthbound", icon: "🕯️", name: "Earthbound", role: "Curse", hp: 1120, atk: 155, def: 115, spd: 114, baseShield: 100, type: "def_down" },
+          { id: "zorc", icon: "😈", name: "Zorc", role: "Flipper", hp: 1340, atk: 205, def: 115, spd: 118, baseShield: 110, type: "flip" },
+          { id: "hades", icon: "👑", name: "Ha Des", role: "Sustain", hp: 1420, atk: 190, def: 130, spd: 112, baseShield: 130, type: "heal" },
+          { id: "doomcal", icon: "🖤", name: "Doomcaliber", role: "Disruptor", hp: 1140, atk: 215, def: 105, spd: 126, baseShield: 90, type: "strip" }
+        ]
+      },
+      duke: {
+        name: "Team Duke", arch: "DICE",
+        passive: "Orgoth scales with debuffs; Spikebot taunts.",
+        units: [
+          { id: "orgoth", icon: "🎲", name: "Orgoth", role: "Flagship", hp: 1360, atk: 225, def: 115, spd: 118, baseShield: 100, type: "orgoth" },
+          { id: "spikebot", icon: "⚙️", name: "Spikebot", role: "Taunt", hp: 1480, atk: 160, def: 145, spd: 108, baseShield: 190, type: "taunt" },
+          { id: "ninja", icon: "🥷", name: "Strike Ninja", role: "Sniper", hp: 1040, atk: 205, def: 90, spd: 132, baseShield: 80, type: "burst" },
+          { id: "oni_tank", icon: "🚜", name: "Oni Tank T-34", role: "Bruiser", hp: 1320, atk: 185, def: 125, spd: 114, baseShield: 150, type: "shield" },
+          { id: "blast_lizard", icon: "🦎", name: "Blast Lizard", role: "Breaker", hp: 1120, atk: 195, def: 102, spd: 123, baseShield: 90, type: "def_down" }
+        ]
+      },
+      pegasus: {
+        name: "Team Pegasus", arch: "TOONS",
+        passive: "Toon shields & snappy turn-meter pressure.",
+        units: [
+          { id: "tdm", icon: "🎭", name: "Toon DM", role: "Sniper", hp: 1080, atk: 205, def: 95, spd: 127, baseShield: 90, type: "burst" },
+          { id: "tbewd", icon: "🖌️", name: "Toon BEWD", role: "Striker", hp: 1250, atk: 225, def: 100, spd: 120, baseShield: 100, type: "aoe" },
+          { id: "relinq", icon: "👁️", name: "Relinquish", role: "Control", hp: 1200, atk: 165, def: 120, spd: 122, baseShield: 110, type: "def_down" },
+          { id: "t_mermaid", icon: "🧜", name: "T. Mermaid", role: "Support", hp: 1020, atk: 150, def: 95, spd: 130, baseShield: 130, type: "shield" },
+          { id: "tss", icon: "☠️", name: "Toon Skull", role: "Striker", hp: 1140, atk: 215, def: 90, spd: 123, baseShield: 90, type: "burst" }
+        ]
+      },
+      keith: {
+        name: "Bandit Keith", arch: "MACHINES",
+        passive: "Heavy mechanical burst and armor disruption.",
+        units: [
+          { id: "barrel", icon: "🔫", name: "Barrel Drag.", role: "Striker", hp: 1260, atk: 225, def: 110, spd: 117, baseShield: 100, type: "burst" },
+          { id: "slot", icon: "🎰", name: "Slot Mach.", role: "Bruiser", hp: 1320, atk: 190, def: 120, spd: 112, baseShield: 120, type: "aoe" },
+          { id: "launcher_spider", icon: "🕷️", name: "Launcher Spider", role: "Sniper", hp: 1140, atk: 210, def: 98, spd: 122, baseShield: 90, type: "atk_up" },
+          { id: "zoa", icon: "🦾", name: "Metalzoa", role: "Tank", hp: 1450, atk: 175, def: 140, spd: 108, baseShield: 180, type: "shield" },
+          { id: "machine_king", icon: "👑", name: "Machine King", role: "Breaker", hp: 1340, atk: 215, def: 122, spd: 116, baseShield: 130, type: "def_down" }
+        ]
+      },
+      paradox: {
+        name: "Paradox Bros", arch: "LABYRINTH",
+        passive: "Layered shields, Taunt rotation, and Labyrinth combos.",
+        units: [
+          { id: "dungeon_worm", icon: "🪱", name: "Dungeon Worm", role: "Breaker", hp: 1360, atk: 195, def: 126, spd: 112, baseShield: 150, type: "def_down" },
+          { id: "sanga", icon: "🌩️", name: "Sanga", role: "Bruiser", hp: 1280, atk: 190, def: 125, spd: 112, baseShield: 170, type: "shield" },
+          { id: "kazejin", icon: "🌪️", name: "Kazejin", role: "Support", hp: 1160, atk: 170, def: 115, spd: 125, baseShield: 150, type: "heal" },
+          { id: "suijin", icon: "🌊", name: "Suijin", role: "Taunt", hp: 1380, atk: 165, def: 135, spd: 110, baseShield: 190, type: "taunt" },
+          { id: "labyrinth_tank", icon: "🛡️", name: "Labyrinth Tank", role: "Anchor", hp: 1520, atk: 190, def: 142, spd: 106, baseShield: 210, type: "paradox_anchor" }
+        ]
+      }
+    };
+
+    const CATALOG = Object.values(SQUADS).flatMap(s => s.units);
+    const LEGACY_MAP = { buster_blader: "bls", k_seahorse: "lord_d", gilford: "flame_swd", gate: "dungeon_worm", ghoul: "labyrinth_tank", mermaid: "t_mermaid", pend: "launcher_spider", blast: "machine_king", mage: "oni_tank", gator: "blast_lizard" };
+
+    function loadState() {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const customIds = (raw.customTeam?.unitIds || [])
+        .map(id => LEGACY_MAP[id] || id)
+        .filter((id, idx, arr) => CATALOG.some(u => u.id === id) && arr.indexOf(id) === idx)
+        .slice(0, 5);
+      return {
+        mode: raw.mode === "raid" ? "raid" : "arena",
+        boss: raw.boss === "obelisk" ? "obelisk" : "exodia",
+        selectedKey: raw.selectedKey || "yugi",
+        opponentKey: raw.opponentKey || "kaiba",
+        auto: Boolean(raw.auto),
+        speed: raw.speed === 2 ? 2 : 1,
+        showLog: Boolean(raw.showLog),
+        bestRaid: raw.bestRaid || { exodia: 0, obelisk: 0 },
+        records: raw.records || {},
+        customTeam: { name: raw.customTeam?.name || "Custom 5", unitIds: customIds }
+      };
+    }
+
+    let app = loadState();
+    let draft = [...app.customTeam.unitIds];
+    let battle = null;
+    let timer = null;
+
+    function saveApp() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        mode: app.mode, boss: app.boss, selectedKey: app.selectedKey, opponentKey: app.opponentKey,
+        auto: app.auto, speed: app.speed, showLog: app.showLog, bestRaid: app.bestRaid,
+        records: app.records, customTeam: app.customTeam
+      }));
+    }
+
+    function getSquad(key) {
+      if (key === "custom" && app.customTeam.unitIds.length === 5) {
+        return { name: app.customTeam.name, arch: "CUSTOM", passive: "Custom 5-monster squad.", units: app.customTeam.unitIds.map(id => CATALOG.find(u => u.id === id)) };
+      }
+      return SQUADS[key] || SQUADS.yugi;
+    }
+
+    function toggleLegend() {
+      const body = document.getElementById("legendBody");
+      const hidden = body.classList.toggle("hidden");
+      document.getElementById("legendArrow").textContent = hidden ? "▼ SHOW" : "▲ HIDE";
+    }
+
+    function setMode(mode) {
+      app.mode = mode;
+      document.getElementById("modeArenaBtn").classList.toggle("active", mode === "arena");
+      document.getElementById("modeRaidBtn").classList.toggle("active", mode === "raid");
+      document.getElementById("arenaOpponentBox").classList.toggle("hidden", mode !== "arena");
+      document.getElementById("raidBossPicker").classList.toggle("hidden", mode !== "raid");
+      document.getElementById("selectLabel").textContent = mode === "raid" ? "1. Select Raid Squad" : "1. Select Your Squad";
+      saveApp(); renderHome();
+    }
+
+    function setBoss(boss) {
+      app.boss = boss;
+      document.getElementById("bossExodiaBtn").classList.toggle("active", boss === "exodia");
+      document.getElementById("bossObeliskBtn").classList.toggle("active", boss === "obelisk");
+      saveApp(); renderHome();
+    }
+
+    function setOpponent(key) { app.opponentKey = key; saveApp(); }
+
+    function renderOpponentSelect(keys) {
+      const sel = document.getElementById("opponentSelect");
+      const pool = keys.filter(k => k !== app.selectedKey);
+      if (!pool.includes(app.opponentKey)) app.opponentKey = pool[0] || "kaiba";
+      sel.innerHTML = pool.map(k => `<option value="${k}" ${k === app.opponentKey ? "selected" : ""}>${getSquad(k).name} (${getSquad(k).arch})</option>`).join("");
+    }
+
+    function renderHome() {
+      const keys = Object.keys(SQUADS);
+      if (app.customTeam.unitIds.length === 5) keys.unshift("custom");
+      if (!keys.includes(app.selectedKey)) app.selectedKey = "yugi";
+      renderOpponentSelect(keys);
+      document.getElementById("recordSummary").textContent = app.mode === "raid"
+        ? `Best: ${Math.max(app.bestRaid.exodia, app.bestRaid.obelisk).toLocaleString()}`
+        : "Records Saved Locally";
+
+      document.getElementById("squadCardList").innerHTML = keys.map(k => {
+        const sq = getSquad(k);
+        const rec = app.records[k] || { w: 0, l: 0 };
+        const sel = app.selectedKey === k;
+        return `
+          <div class="squad-card ${sel ? "selected" : ""}" onclick="selectSquad('${k}')">
+            <div class="squad-top"><div class="squad-name">${sq.name}</div><div class="arch-pill">${sq.arch}</div></div>
+            <div class="squad-passive">★ ${sq.passive}</div>
+            <div class="tag-strip">${sq.units.map(u => `<span class="tag">${u.icon} ${u.name}</span>`).join("")}</div>
+            <div class="squad-foot"><span>W ${rec.w} / L ${rec.l}</span><span>${sel ? "✓ SELECTED" : "SELECT"}</span></div>
+          </div>`;
+      }).join("");
+    }
+
+    function selectSquad(key) { app.selectedKey = key; saveApp(); renderHome(); }
+    function resetStats() { app.records = {}; app.bestRaid = { exodia: 0, obelisk: 0 }; saveApp(); renderHome(); }
+
+    function openCustomView() {
+      draft = [...app.customTeam.unitIds];
+      document.getElementById("customNameInput").value = app.customTeam.name;
+      document.getElementById("customError").textContent = "";
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("customView").classList.remove("hidden");
+      renderCustom();
+    }
+    function closeCustomView() {
+      document.getElementById("customView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      renderHome();
+    }
+    function renderCustom() {
+      document.getElementById("customCount").textContent = `${draft.length}/5`;
+      document.getElementById("customSlots").innerHTML = Array.from({ length: 5 }, (_, i) => {
+        const u = CATALOG.find(x => x.id === draft[i]);
+        return `<div class="custom-slot ${u ? "filled" : ""}" onclick="${u ? `toggleDraft('${u.id}')` : ""}">${u ? `${u.icon} ${u.name}` : `Slot ${i + 1}`}</div>`;
+      }).join("");
+      document.getElementById("customPicker").innerHTML = CATALOG.map(u => {
+        const picked = draft.includes(u.id);
+        return `<div class="pick-item ${picked ? "picked" : ""}" onclick="toggleDraft('${u.id}')"><b>${u.icon} ${u.name}</b><div class="dock-sub">${u.role} • SPD ${u.spd}</div></div>`;
+      }).join("");
+    }
+    function toggleDraft(id) {
+      document.getElementById("customError").textContent = "";
+      if (draft.includes(id)) draft = draft.filter(x => x !== id);
+      else if (draft.length < 5) draft.push(id);
+      renderCustom();
+    }
+    function saveCustomSquad() {
+      const unique = [...new Set(draft)].filter(id => CATALOG.some(u => u.id === id));
+      if (unique.length !== 5) { document.getElementById("customError").textContent = "Pick exactly 5 unique monsters."; return; }
+      app.customTeam = { name: (document.getElementById("customNameInput").value || "Custom 5").trim().slice(0, 22), unitIds: unique };
+      app.selectedKey = "custom"; saveApp(); closeCustomView();
+    }
+    function exportCode() { document.getElementById("codeInput").value = btoa(JSON.stringify({ n: document.getElementById("customNameInput").value, u: draft })); }
+    function importCode() {
+      try {
+        const parsed = JSON.parse(atob(document.getElementById("codeInput").value.trim()));
+        const clean = (parsed.u || []).map(id => LEGACY_MAP[id] || id).filter((id, i, a) => CATALOG.some(u => u.id === id) && a.indexOf(id) === i).slice(0, 5);
+        if (clean.length !== 5) throw new Error();
+        draft = clean; document.getElementById("customNameInput").value = (parsed.n || "Imported 5").slice(0, 22);
+        document.getElementById("customError").textContent = ""; renderCustom();
+      } catch { document.getElementById("customError").textContent = "Invalid or outdated squad code."; }
+    }
+
+    function fireLaser(fromUid, toUid, isCrit = false) {
+      const stage = document.getElementById("arenaStage");
+      const fromEl = stage.querySelector(`[data-uid="${fromUid}"] .medallion`);
+      const toEl = stage.querySelector(`[data-uid="${toUid}"] .medallion`);
+      const line = document.getElementById("laserLine");
+      if (!fromEl || !toEl || !line) return;
+      const sRect = stage.getBoundingClientRect(), fRect = fromEl.getBoundingClientRect(), tRect = toEl.getBoundingClientRect();
+      line.setAttribute("x1", fRect.left + fRect.width / 2 - sRect.left);
+      line.setAttribute("y1", fRect.top + fRect.height / 2 - sRect.top);
+      line.setAttribute("x2", tRect.left + tRect.width / 2 - sRect.left);
+      line.setAttribute("y2", tRect.top + tRect.height / 2 - sRect.top);
+      line.classList.toggle("crit", isCrit);
+      line.classList.add("show");
+      setTimeout(() => line.classList.remove("show"), 180);
+    }
+
+    function makeFighter(tpl, side, squadKey) {
+      const moves = DEFAULT_MOVES[tpl.type] || DEFAULT_MOVES.burst;
+      return {
+        ...tpl, uid: `${side}_${tpl.id}_${Math.random().toString(36).slice(2,6)}`,
+        side, squadKey, moves,
+        maxHp: tpl.hp, hp: tpl.hp, shield: tpl.baseShield || 100,
+        tm: Math.floor(Math.random()*20), cd2: 0, cd3: 0, alive: true,
+        taunt: 0, atkUp: 0, defDown: 0, stun: 0, burn: 0, curse: 0,
+        chaos: 0, flipped: false, intercepted: false
+      };
+    }
+
+    function logBattle(msg) {
+      const el = document.getElementById("battleLog");
+      const d = document.createElement("div");
+      d.textContent = msg;
+      el.prepend(d);
+    }
+
+    function enterBattle() {
+      clearTimeout(timer);
+      document.getElementById("resultModal").classList.add("hidden");
+      const allySq = getSquad(app.selectedKey);
+      const allies = allySq.units.slice(0, 5).map(u => makeFighter(u, "ally", app.selectedKey));
+      let enemies = [];
+      if (app.mode === "raid") {
+        const isExodia = app.boss === "exodia";
+        enemies = [{ uid: "boss", id: app.boss, icon: isExodia ? "🧩" : "🗿", name: isExodia ? "Exodia" : "Obelisk", role: "Raid Boss", side: "enemy", squadKey: "raid", maxHp: 999999, hp: 999999, shield: isExodia ? 0 : 2400, atk: isExodia ? 235 : 250, def: isExodia ? 135 : 145, spd: 116, tm: 0, cd2: 0, cd3: 0, alive: true, taunt: 0, atkUp: 0, defDown: 0, stun: 0, burn: 0, curse: 0, isBoss: true, bossType: app.boss }];
+        document.getElementById("enemyLabel").textContent = `RAID BOSS — ${enemies[0].name.toUpperCase()}`;
+      } else {
+        const eKey = app.opponentKey && app.opponentKey !== app.selectedKey ? app.opponentKey : Object.keys(SQUADS).find(k => k !== app.selectedKey);
+        const enemySq = getSquad(eKey);
+        enemies = enemySq.units.slice(0, 5).map(u => makeFighter(u, "enemy", eKey));
+        document.getElementById("enemyLabel").textContent = `OPPONENT — ${enemySq.name.toUpperCase()}`;
+      }
+      battle = { mode: app.mode, boss: app.boss, turn: 1, score: 0, allies, enemies, activeUid: null, targetUid: enemies[0].uid, reviveUsed: { ally: false, enemy: false }, over: false };
+      document.getElementById("battleLog").innerHTML = "";
+      document.getElementById("hudScore").classList.toggle("hidden", app.mode !== "raid");
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("battleView").classList.remove("hidden");
+      syncHudButtons();
+      stepTurn();
+    }
+
+    function rematch() { enterBattle(); }
+    function exitBattle() { clearTimeout(timer); battle = null; document.getElementById("resultModal").classList.add("hidden"); document.getElementById("battleView").classList.add("hidden"); document.getElementById("homeView").classList.remove("hidden"); renderHome(); }
+    function toggleSpeed() { app.speed = app.speed === 1 ? 2 : 1; saveApp(); syncHudButtons(); }
+    function toggleAuto() { app.auto = !app.auto; saveApp(); syncHudButtons(); if (battle && !battle.over && app.auto) { const cur = battle.allies.find(u => u.uid === battle.activeUid); if (cur) runAlly(cur, pickAutoMove(cur)); } }
+    function toggleLog() { app.showLog = !app.showLog; saveApp(); syncHudButtons(); }
+    function syncHudButtons() {
+      document.getElementById("hudSpeed").textContent = `${app.speed}x`;
+      const autoBtn = document.getElementById("hudAuto");
+      autoBtn.textContent = app.auto ? "AUTO ON" : "AUTO";
+      autoBtn.classList.toggle("on", app.auto);
+      const logBtn = document.getElementById("hudLog");
+      logBtn.textContent = app.showLog ? "LOG ON" : "LOG";
+      logBtn.classList.toggle("on", app.showLog);
+      document.getElementById("battleLog").classList.toggle("hidden", !app.showLog);
+    }
+
+    function pickTarget(uid) { if (!battle || battle.over) return; if (battle.enemies.some(e => e.uid === uid && e.alive)) { battle.targetUid = uid; renderBoard(); } }
+    function pickAutoMove(u) { if (u.cd3 === 0) return 3; if (u.cd2 === 0) return 2; return 1; }
+
+    function boostBlueEyes(caster, atkTurns, shieldAmt) {
+      const team = caster.side === "ally" ? battle.allies : battle.enemies;
+      const bewd = team.find(u => u.alive && u.id === "bewd") || team.filter(u => u.alive).sort((a,b) => b.atk - a.atk)[0];
+      if (!bewd) return;
+      bewd.atkUp = Math.max(bewd.atkUp, atkTurns);
+      if (bewd.curse === 0) bewd.shield += shieldAmt;
+      logBattle(`🎼 Lord of D. boosted ${bewd.name} (+ATK & +${shieldAmt} Shield)!`);
+    }
+
+    function applyTimeWizardTm(att, foes, amount) {
+      foes.forEach(f => {
+        if (!f.isBoss) f.tm = Math.max(0, f.tm - amount);
+      });
+    }
+
+    function dealDmg(att, def, raw, crit = false, obliterate = false) {
+      let dmg = Math.max(18, Math.floor(raw * (100 / (100 + def.def * (def.defDown > 0 ? 0.65 : 1)))));
+      if (def.shield > 0) { const abs = Math.min(def.shield, dmg); def.shield -= abs; dmg -= abs; }
+      if (!def.isBoss && def.side === "ally" && dmg >= def.hp && !obliterate) {
+        const k = battle.allies.find(a => a.id === "kuriboh" && a.alive && !a.intercepted && a.uid !== def.uid);
+        if (k) { k.intercepted = true; k.alive = false; k.hp = 0; logBattle(`🌰 Kuriboh intercepted a lethal hit for ${def.name}!`); return 0; }
+      }
+      def.hp -= dmg;
+      if (def.id === "bls" && def.alive && dmg > 0) def.chaos = Math.min(6, def.chaos + 1);
+      if (battle.mode === "raid" && def.isBoss) battle.score += dmg;
+      if (att.squadKey === "joey" && (crit || def.hp <= 0)) {
+        const low = battle.allies.filter(a => a.alive && a.curse === 0).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        if (low) low.shield += 105;
+      }
+      if (def.hp <= 0 && !def.isBoss) {
+        def.hp = 0; def.alive = false;
+        if (def.squadKey === "bakura" && !battle.reviveUsed[def.side]) {
+          battle.reviveUsed[def.side] = true; def.alive = true; def.hp = Math.floor(def.maxHp * 0.5);
+          logBattle(`🕯️ Bakura revived ${def.name} at 50% HP!`);
+        } else if (def.id === "earthbound") {
+          (def.side === "ally" ? battle.enemies : battle.allies).filter(f => f.alive).forEach(f => { f.defDown = 2; });
+          logBattle(`🕯️ Earthbound Spirit cursed foes (-DEF)!`);
+        }
+      }
+      return dmg;
+    }
+
+    function stepTurn() {
+      if (!battle || battle.over) return;
+      const allies = battle.allies.filter(a => a.alive), enemies = battle.enemies.filter(e => e.alive);
+      if (!allies.length || !enemies.length) return finish(allies.length > 0);
+      if (battle.mode === "raid" && battle.turn > 200) return finish(true);
+      let unit = null;
+      while (!unit) {
+        const pool = [...allies, ...enemies].sort((a, b) => b.tm - a.tm || b.spd - a.spd);
+        if (pool[0].tm >= 100) unit = pool[0]; else pool.forEach(u => { u.tm += u.spd * 0.12; });
+      }
+      unit.tm = 0; battle.activeUid = unit.uid;
+      unit.cd2 = Math.max(0, unit.cd2 - 1);
+      unit.cd3 = Math.max(0, unit.cd3 - 1);
+      [unit.taunt, unit.atkUp, unit.defDown, unit.curse] = [unit.taunt, unit.atkUp, unit.defDown, unit.curse].map(v => Math.max(0, v - 1));
+
+      if (unit.burn > 0) {
+        unit.burn--;
+        const bDmg = 95;
+        if (!unit.isBoss) unit.hp = Math.max(1, unit.hp - bDmg);
+        else battle.score += bDmg;
+        logBattle(`🔥 ${unit.name} took ${bDmg} Burn damage.`);
+      }
+
+      if (unit.stun > 0 && !unit.isBoss) {
+        unit.stun--;
+        logBattle(`⚡ ${unit.name} is stunned.`);
+        battle.turn++; renderBoard(); timer = setTimeout(stepTurn, 320 / app.speed); return;
+      }
+
+      renderBoard();
+      if (unit.side === "enemy") { document.getElementById("turnBanner").textContent = `ENEMY — ${unit.name.toUpperCase()}'S TURN`; timer = setTimeout(() => runEnemy(unit), 320 / app.speed); }
+      else { document.getElementById("turnBanner").textContent = `YOUR TURN — ${unit.name.toUpperCase()}`; if (app.auto) timer = setTimeout(() => runAlly(unit, pickAutoMove(unit)), 280 / app.speed); }
+    }
+
+    function act(n) {
+      if (!battle || battle.over || app.auto) return;
+      const u = battle.allies.find(x => x.uid === battle.activeUid);
+      if (!u) return;
+      if (n === 2 && u.cd2 > 0) return;
+      if (n === 3 && u.cd3 > 0) return;
+      runAlly(u, n);
+    }
+
+    function getTarget(side) { const pool = (side === "ally" ? battle.enemies : battle.allies).filter(u => u.alive); if (side === "ally") { const p = pool.find(u => u.uid === battle.targetUid); if (p) return p; } return pool.find(u => u.taunt > 0) || pool[Math.floor(Math.random() * pool.length)]; }
+
+    function runAlly(unit, moveNum) {
+      const foes = battle.enemies.filter(e => e.alive), allies = battle.allies.filter(a => a.alive), target = getTarget("ally"), mult = unit.atkUp > 0 ? 1.28 : 1;
+      if (moveNum === 1) {
+        const crit = Math.random() < 0.25; fireLaser(unit.uid, target.uid, crit);
+        const d = dealDmg(unit, target, unit.atk * mult * (crit ? 1.4 : 1), crit);
+        if (unit.id === "timewiz") applyTimeWizardTm(unit, [target], 18);
+        logBattle(`${unit.icon} ${unit.name} → ${target.name} (${d})`);
+      } else if (moveNum === 2) {
+        unit.cd2 = unit.moves[1].cd;
+        if (unit.type === "chaos") { unit.taunt = 2; unit.shield += 220; logBattle(`⚔️ ${unit.name} Taunt + Shield.`); }
+        else if (unit.type === "lord_d") { boostBlueEyes(unit, 2, 240); }
+        else if (unit.type === "time_wiz") { applyTimeWizardTm(unit, foes, 25); logBattle(`⏳ Time Wizard dragged enemy TM!`); }
+        else if (unit.type === "paradox_anchor") { unit.taunt = 2; allies.forEach(a => { if (a.curse === 0) a.shield += 160; }); logBattle(`🛡️ Labyrinth Tank Taunt & team shield.`); }
+        else if (unit.type === "heal") { const low = allies.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]; if (low && low.curse === 0) low.hp = Math.min(low.maxHp, low.hp + 260); unit.defDown = 0; logBattle(`${unit.icon} Cleansed & healed ${low?.name || "ally"}.`); }
+        else if (unit.type === "shield") { allies.forEach(a => { if (a.curse === 0) a.shield += 180; }); logBattle(`${unit.icon} Aegis Veil on squad.`); }
+        else if (unit.type === "taunt") { unit.taunt = 2; unit.shield += 200; logBattle(`${unit.icon} Taunt & shield.`); }
+        else if (unit.type === "atk_up") { allies.forEach(a => { a.atkUp = 2; }); logBattle(`${unit.icon} Rally Chant (+ATK).`); }
+        else {
+          target.defDown = 2;
+          if (unit.type === "orgoth" && !target.isBoss) target.burn = 2;
+          fireLaser(unit.uid, target.uid, false);
+          const d = dealDmg(unit, target, unit.atk * mult * 1.15);
+          logBattle(`${unit.icon} ${unit.moves[1].name} → ${target.name} (${d})`);
+        }
+      } else {
+        unit.cd3 = unit.moves[2].cd;
+        if (unit.type === "chaos") { unit.taunt = 2; fireLaser(unit.uid, target.uid, true); const d = dealDmg(unit, target, unit.atk * mult * (1.4 + unit.chaos * 0.22), true); logBattle(`⚔️ Chaos Blade (${unit.chaos} → 0) for ${d}!`); unit.chaos = 0; }
+        else if (unit.type === "lord_d") { allies.forEach(a => { a.tm = Math.min(100, a.tm + 25); }); boostBlueEyes(unit, 2, 260); }
+        else if (unit.type === "time_wiz") { foes.forEach(f => { fireLaser(unit.uid, f.uid, false); dealDmg(unit, f, unit.atk * mult * 0.9); if (!f.isBoss) f.burn = 2; }); applyTimeWizardTm(unit, foes, 30); logBattle(`⏳ Time Wipe + Burn & TM reset!`); }
+        else if (unit.type === "paradox_anchor") { foes.forEach(f => { fireLaser(unit.uid, f.uid, true); f.defDown = 2; dealDmg(unit, f, unit.atk * mult * 1.05, true); }); logBattle(`🛡️ Triple Wall combo hit all foes!`); }
+        else if (unit.type === "electro") { foes.forEach(f => { fireLaser(unit.uid, f.uid, false); const d = dealDmg(unit, f, unit.atk * mult * 0.85); if (!f.isBoss && Math.random() < 0.25) f.stun = 1; logBattle(`⚡ ${unit.name} → ${f.name} (${d})`); }); }
+        else if (unit.type === "orgoth") { const r = 1 + Math.floor(Math.random()*6); fireLaser(unit.uid, target.uid, true); const d = dealDmg(unit, target, unit.atk * mult * (1.1 + r*0.12 + foes.filter(f=>f.defDown>0).length*0.2), true); logBattle(`🎲 Orgoth ${r} → ${target.name} (${d})`); }
+        else if (unit.type === "aoe") { foes.forEach(f => { fireLaser(unit.uid, f.uid, false); dealDmg(unit, f, unit.atk * mult * 0.92); if (!f.isBoss && Math.random() < 0.35) f.burn = 2; }); logBattle(`${unit.icon} ${unit.name} AoE!`); }
+        else if (unit.type === "heal") { allies.forEach(a => { if (a.curse === 0) a.hp = Math.min(a.maxHp, a.hp + 240); a.defDown = 0; }); logBattle(`${unit.icon} Full squad heal & cleanse.`); }
+        else if (unit.type === "shield") { allies.forEach(a => { if (a.curse === 0) a.shield += 230; }); logBattle(`${unit.icon} Squad shielded.`); }
+        else if (unit.type === "taunt") { unit.taunt = 2; unit.shield += 220; logBattle(`${unit.icon} Taunt & shield.`); }
+        else if (unit.type === "strip") { target.atkUp = 0; fireLaser(unit.uid, target.uid, false); const d = dealDmg(unit, target, unit.atk * mult * 1.25); logBattle(`${unit.icon} Stripped ${target.name} (${d}).`); }
+        else if (unit.type === "flip") { if (!unit.flipped && unit.defDown > 0) { unit.defDown = 0; unit.atkUp = 2; unit.flipped = true; } fireLaser(unit.uid, target.uid, false); const d = dealDmg(unit, target, unit.atk * mult * 1.25); logBattle(`😈 Zorc → ${target.name} (${d}).`); }
+        else { fireLaser(unit.uid, target.uid, true); const d = dealDmg(unit, target, unit.atk * mult * 1.48, true); logBattle(`${unit.icon} Burst ${target.name} (${d}).`); }
+      }
+      battle.turn++; renderBoard(); timer = setTimeout(stepTurn, 280 / app.speed);
+    }
+
+    function runEnemy(unit) {
+      const allies = battle.allies.filter(a => a.alive);
+      if (unit.isBoss) {
+        if (unit.bossType === "exodia" && battle.turn % 40 === 0) { allies.forEach(a => { fireLaser(unit.uid, a.uid, true); dealDmg(unit, a, 99999, true, true); }); logBattle(`🧩 EXODIA OBLITERATE!`); }
+        else if (unit.bossType === "obelisk" && battle.turn % 5 === 0) { unit.shield = 2400; allies.forEach(a => { fireLaser(unit.uid, a.uid, false); a.curse = 2; dealDmg(unit, a, unit.atk * 0.9); }); logBattle(`🗿 OBELISK Fist of Fury + Curse!`); }
+        else { const t = getTarget("enemy"); fireLaser(unit.uid, t.uid, false); const d = dealDmg(unit, t, unit.atk * 1.1); logBattle(`${unit.icon} ${unit.name} → ${t.name} (${d})`); }
+      } else {
+        const t = getTarget("enemy"); fireLaser(unit.uid, t.uid, false);
+        const useS3 = unit.cd3 === 0;
+        const d = dealDmg(unit, t, unit.atk * (useS3 ? 1.25 : 1));
+        if (unit.id === "timewiz") applyTimeWizardTm(unit, allies, 15);
+        if (useS3) unit.cd3 = 3;
+        logBattle(`${unit.icon} ${unit.name} → ${t.name} (${d})`);
+      }
+      battle.turn++; renderBoard(); timer = setTimeout(stepTurn, 280 / app.speed);
+    }
+
+    function finish(win) {
+      battle.over = true;
+      const modal = document.getElementById("resultModal");
+      const title = document.getElementById("resultTitle");
+      const sub = document.getElementById("resultSub");
+      if (battle.mode === "raid") {
+        app.bestRaid[battle.boss] = Math.max(app.bestRaid[battle.boss], battle.score);
+        title.textContent = "RAID COMPLETE";
+        title.className = "result-title win";
+        sub.textContent = `Total Damage: ${battle.score.toLocaleString()} • Best: ${app.bestRaid[battle.boss].toLocaleString()}`;
+      } else {
+        const rec = app.records[app.selectedKey] || { w: 0, l: 0 };
+        if (win) rec.w++; else rec.l++;
+        app.records[app.selectedKey] = rec;
+        title.textContent = win ? "VICTORY" : "DEFEAT";
+        title.className = `result-title ${win ? "win" : "loss"}`;
+        sub.textContent = `${getSquad(app.selectedKey).name} • Record ${rec.w}W - ${rec.l}L • Turn ${battle.turn}`;
+      }
+      saveApp();
+      renderBoard();
+      modal.classList.remove("hidden");
+    }
+
+    function statusPills(u) {
+      const pills = [];
+      if (u.taunt > 0) pills.push(`<span class="st-pill st-taunt">TAUNT</span>`);
+      if (u.stun > 0) pills.push(`<span class="st-pill st-stun">STUN</span>`);
+      if (u.burn > 0) pills.push(`<span class="st-pill st-burn">BURN</span>`);
+      if (u.atkUp > 0) pills.push(`<span class="st-pill st-atk">ATK+</span>`);
+      if (u.defDown > 0) pills.push(`<span class="st-pill st-def">DEF-</span>`);
+      if (u.curse > 0) pills.push(`<span class="st-pill st-curse">CURSE</span>`);
+      return pills.join("");
+    }
+
+    function renderCardStrip(elId, list, isEnemy) {
+      document.getElementById(elId).innerHTML = list.slice(0, 5).map(u => {
+        const hp = Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)), sh = Math.max(0, Math.min(100, (u.shield / (u.isBoss ? 2500 : u.maxHp)) * 100)), tm = Math.max(0, Math.min(100, u.tm));
+        const cls = ["m-card", isEnemy ? "enemy" : "ally", u.alive ? "" : "dead", u.uid === battle.activeUid ? "active" : "", u.uid === battle.targetUid ? "target" : ""].join(" ");
+        return `<div class="${cls}" data-uid="${u.uid}" onclick="${isEnemy ? `pickTarget('${u.uid}')` : ""}"><div class="medallion">${u.icon}</div><div class="m-name">${u.name}</div><div class="bars"><div class="b-track"><div class="b-hp" style="width:${hp}%"></div></div><div class="b-track"><div class="b-sh" style="width:${sh}%"></div></div><div class="b-track"><div class="b-tm" style="width:${tm}%"></div></div></div><div class="badge-row">${statusPills(u)}</div></div>`;
+      }).join("");
+    }
+
+    function renderBoard() {
+      document.getElementById("hudTurn").textContent = `T${battle.turn}`;
+      document.getElementById("hudScore").textContent = `DMG ${battle.score.toLocaleString()}`;
+      renderCardStrip("enemyStrip", battle.enemies, true);
+      renderCardStrip("allyStrip", battle.allies, false);
+      const cur = battle.allies.find(u => u.uid === battle.activeUid);
+      const b1 = document.getElementById("move1Btn"), b2 = document.getElementById("move2Btn"), b3 = document.getElementById("move3Btn");
+      if (cur && cur.alive && !battle.over && !app.auto) {
+        document.getElementById("dockName").textContent = `${cur.icon} ${cur.name}`;
+        document.getElementById("dockRole").textContent = `${cur.role} • HP ${Math.max(0, Math.floor(cur.hp))}/${cur.maxHp} • SHD ${Math.floor(cur.shield)}`;
+        document.getElementById("dockBadges").innerHTML = statusPills(cur);
+        document.getElementById("m1Name").textContent = cur.moves[0].name;
+        document.getElementById("m1Desc").textContent = cur.moves[0].desc;
+        document.getElementById("m2Name").textContent = cur.moves[1].name;
+        document.getElementById("m2Cd").textContent = cur.cd2 > 0 ? `CD ${cur.cd2}` : "READY";
+        document.getElementById("m2Desc").textContent = cur.moves[1].desc;
+        document.getElementById("m3Name").textContent = cur.moves[2].name;
+        document.getElementById("m3Cd").textContent = cur.cd3 > 0 ? `CD ${cur.cd3}` : "READY";
+        document.getElementById("m3Desc").textContent = cur.moves[2].desc;
+        b1.disabled = false; b2.disabled = cur.cd2 > 0; b3.disabled = cur.cd3 > 0;
+      } else { b1.disabled = true; b2.disabled = true; b3.disabled = true; }
+    }
+
+    setMode(app.mode); setBoss(app.boss); syncHudButtons(); renderHome();
+  </script>
+</body>
+</html>
